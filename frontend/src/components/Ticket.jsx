@@ -29,10 +29,11 @@ function Ticket() {
         <p><strong>Venue:</strong> {ticket.event_venue}</p>
         <p><strong>Seats:</strong> {ticket.seats}</p>
         <p><strong>Amount:</strong> ₹{(ticket.amount / 100).toFixed(2)}</p>
-        {ticket.status === "refunded" ? <h3 className="booking-status refunded">REFUNDED – INVALID TICKET</h3> : ticket.status === "refund_initiated" ? <h3 className="booking-status refund_initiated">REFUND IN PROGRESS</h3> : <h3 className="booking-status completed">PAYMENT COMPLETED – VALID TICKET</h3>}
+        {ticket.status === "refunded" ? <h3 className="booking-status refunded">REFUNDED – INVALID TICKET</h3> : ticket.status === "refund_initiated" ? <h3 className="booking-status refund_initiated">BOOKING CANCELLED – TICKET INVALID – REFUND IN PROGRESS</h3> : <h3 className="booking-status completed">PAYMENT COMPLETED – VALID TICKET</h3>}
         <button className="back-payment-btn" onClick={() => navigate("/my-bookings")}>Back to My Bookings</button>
       </div>
     </div>
   );
 }
 export default Ticket;
+

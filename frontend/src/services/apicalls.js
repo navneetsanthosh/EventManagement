@@ -155,6 +155,12 @@ export async function cancelbooking(id) {
   return res;
 }
 
+export async function deletebooking(id) {
+  let t = localStorage.getItem("Token");
+  let h = { Authorization: "Token " + t };
+  return axios.delete(`http://127.0.0.1:8000/deletebooking/${id}/`, { headers: h });
+}
+
 // Logout
 export async function logout() {
   let t = localStorage.getItem("Token");
@@ -200,4 +206,11 @@ export async function askchatbot(message) {
   let h = { Authorization: "Token " + t };
   let res = await axios.post("http://127.0.0.1:8000/chatbot/", { message }, { headers: h });
   return res;
+}
+
+// Cancel one of the signed-in organizer's events
+export async function cancelevent(id) {
+  let t = localStorage.getItem("Token");
+  let h = { Authorization: "Token " + t };
+  return await axios.post(`http://127.0.0.1:8000/event/${id}/cancel/`, {}, { headers: h });
 }

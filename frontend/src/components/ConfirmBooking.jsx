@@ -39,7 +39,7 @@ function ConfirmBooking() {
         <section className="booking-review-event">
           <div className="booking-review-banner">
             {event.image ? (
-              <img src={event.image.startsWith("http") ? event.image : `http://127.0.0.1:8000${event.image}`} alt={event.name} />
+              <img src={event.image.startsWith("http") ? event.image : `http://127.0.0.1:8000${event.image}`} alt={event.name} fetchPriority="high" decoding="async" />
             ) : (
               <div className="event-image-placeholder"><span aria-hidden="true">✳</span><small>AN EXPERIENCE TO REMEMBER</small></div>
             )}
@@ -71,7 +71,7 @@ function ConfirmBooking() {
           <div className="booking-review-price"><span>Price per seat</span><strong>₹{event.price}</strong></div>
           <div className="booking-review-total"><span>Total</span><strong>₹{(Number(event.price || 0) * seats).toFixed(2)}</strong></div>
           <div className="booking-review-actions">
-            <button className="confirm-booking-btn" onClick={handleBooking} disabled={event.available_seats <= 0}>Continue to My Bookings</button>
+            <button className="confirm-booking-btn" onClick={handleBooking} disabled={event.available_seats <= 0}>Book ticket</button>
             <button className="back-booking-btn" onClick={() => navigate("/customer")}>Back to events</button>
           </div>
         </aside>

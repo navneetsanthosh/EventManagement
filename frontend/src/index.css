@@ -2328,8 +2328,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .my-bookings-page-header h1 { margin: 6px 0 4px; font-size: clamp(29px, 4vw, 40px); }
 .my-bookings-page-header p { margin: 0; color: #625b52; }
 .my-bookings-page-header .explore-events-btn { flex: 0 0 auto; min-width: 145px; }
-.booking-tabs { gap: 8px; margin: 18px 0 22px; }
-.booking-tabs button { display: inline-flex; align-items: center; gap: 9px; padding: 10px 14px; border: 1px solid var(--line); }
+.booking-tabs { gap: 8px; margin: 18px 0 22px; overflow-x: auto; padding: 2px 1px 7px; flex-wrap: nowrap; scrollbar-width: thin; }
+.booking-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 10px 14px; border: 1px solid var(--line); white-space: nowrap; }
 .booking-tabs button span { min-width: 21px; padding: 2px 6px; border-radius: 20px; background: rgba(36,34,31,0.08); font-size: 11px; }
 .booking-tabs button.active-tab span { background: rgba(255,255,255,0.22); }
 .booking-list { gap: 16px; }
@@ -2355,7 +2355,17 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
 .my-booking-meta span { padding: 7px 10px; border-radius: 20px; background: #f1ece3; color: #433e38; font-size: 12px; font-weight: 700; }
 .my-booking-actions { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 9px; padding-left: 16px; border-left: 1px solid var(--line); }
 .my-booking-actions .booking-status { align-self: flex-start; margin-bottom: 3px; text-transform: capitalize; }
+.booking-action-message { margin: 0 0 3px; color: #6e675e; font-size: 12px; line-height: 1.45; }
+.booking-action-message.completed { color: #16764d; }
+.booking-action-message.pending, .booking-action-message.expired { color: #846111; }
+.booking-action-message.cancelled { color: #b94d3d; }
+.booking-action-message.refund_initiated { color: #a17a16; }
+.booking-action-message.refunded { color: #16764d; }
 .my-booking-actions button { width: 100%; min-height: 40px; padding: 9px 11px; }
+.my-booking-actions .view-ticket-btn { background: #15966b; border-color: #15966b; color: #fff; }
+.my-booking-actions .view-ticket-btn:hover { background: #087d58; }
+.my-booking-actions .delete-booking-btn { color: #fff; background: #e74536; border-color: #e74536; }
+.my-booking-actions .delete-booking-btn:hover { background: #cc3528; }
 .my-booking-actions .booking-expiry-note, .refund-note { color: #754338; font-size: 11px; }
 .no-bookings { display: grid; justify-items: center; gap: 7px; padding: 38px 18px; }
 .no-bookings h2 { margin: 0; font-size: 22px; }
@@ -2402,7 +2412,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
   .my-booking-card { grid-template-columns: 150px minmax(0, 1fr); gap: 16px; }
   .my-booking-image, .my-booking-image img, .my-booking-image .event-image-placeholder { min-height: 160px; }
   .my-booking-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 0 0; border-left: 0; border-top: 1px solid var(--line); }
-  .my-booking-actions .booking-status, .my-booking-actions .booking-expiry-note, .my-booking-actions .refund-note { grid-column: 1 / -1; }
+  .my-booking-actions .booking-status, .my-booking-actions .booking-action-message, .my-booking-actions .booking-expiry-note, .my-booking-actions .refund-note { grid-column: 1 / -1; }
   .booking-review-card { grid-template-columns: 1fr; }
   .booking-review-summary { border-left: 0; border-top: 1px solid var(--line); }
 }
@@ -2412,7 +2422,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--primary); box-sh
   .my-booking-card { grid-template-columns: 1fr; }
   .my-booking-image, .my-booking-image img, .my-booking-image .event-image-placeholder { min-height: 190px; max-height: 220px; }
   .my-booking-actions { grid-template-columns: 1fr; }
-  .my-booking-actions .booking-status, .my-booking-actions .booking-expiry-note, .my-booking-actions .refund-note { grid-column: auto; }
+  .my-booking-actions .booking-status, .my-booking-actions .booking-action-message, .my-booking-actions .booking-expiry-note, .my-booking-actions .refund-note { grid-column: auto; }
   .booking-review-page { width: 94%; margin-top: 24px; }
   .booking-review-banner { height: 220px; }
   .booking-review-event-copy, .booking-review-summary { padding: 21px; }

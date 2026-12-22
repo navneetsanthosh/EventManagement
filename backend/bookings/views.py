@@ -47,6 +47,8 @@ class BookingView(APIView):
         serializer = BookingsSerializer(data=request.data)
         if serializer.is_valid():
             event = serializer.validated_data['event']
+            if event.is_cancelled:
+                return Response({'msg': 'This event has been cancelled'}, status=status.HTTP_400_BAD_REQUEST)
             seats = serializer.validated_data['seats']
             if seats <= 0:
                 return Response({'msg':'Enter valid number of seats'},status=status.HTTP_400_BAD_REQUEST)
@@ -132,6 +134,21 @@ class CancelPendingBooking(APIView):
         return Response({'msg':'Booking cancelled successfully'})
 
 
+class DeleteClosedBooking(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsCustomerOnly]
+
+    def delete(self, request, i):
+        booking = get_object_or_404(Booking, id=i, user=request.user)
+        if booking.status not in ['cancelled', 'expired', 'refunded']:
+            return Response(
+                {'msg': 'Only cancelled, expired, or refunded bookings can be deleted'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        booking.delete()
+        return Response({'msg': 'Booking removed from your history'})
+
+
 class ReadBookings(APIView):
     authentication_classes = [TokenAuthentication]
     permission_classes = [IsAuthenticated]
@@ -150,7 +167,7 @@ class TicketView(APIView):
 
     def get(self,request,i):
         booking = get_object_or_404(Booking,id=i,user=request.user)
-        if booking.status not in ['completed','refund_initiated','refunded']:
+        if booking.status != 'completed' or booking.event.is_cancelled:
             return Response({'msg':'Ticket is not available'},status=status.HTTP_400_BAD_REQUEST)
         return Response(BookingsSerializer(booking).data)
 
@@ -165,7 +182,7 @@ class RequestRefund(APIView):
             return Response({'msg':'This booking cannot be refunded'},status=status.HTTP_400_BAD_REQUEST)
         if booking.refund_status == 'initiated':
             return Response({'msg':'Refund is already in progress'},status=status.HTTP_400_BAD_REQUEST)
-        if booking.event.date <= timezone.localdate():
+        if booking.event.date <= timezone.localdate() and not booking.event.is_cancelled:
             return Response({'msg':'Refund is allowed only before the event date'},status=status.HTTP_400_BAD_REQUEST)
         if not booking.payment_id:
             return Response({'msg':'Payment ID is missing'},status=status.HTTP_400_BAD_REQUEST)
@@ -209,3 +226,6 @@ class CheckRefundStatus(APIView):
             except Exception:
                 pass
         return Response({'msg':'Refund status checked'})
+
+
+

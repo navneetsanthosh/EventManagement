@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getuserdetail, getevents } from "../services/apicalls";
+import { getuserdetail, getevents, cancelevent } from "../services/apicalls";
 
 function Organizer() {
   const navigate = useNavigate();
@@ -13,6 +13,17 @@ function Organizer() {
       setevents(eventres.data);
     }).catch(() => {});
   }, []);
+
+  async function handleCancelEvent(event) {
+    if (!window.confirm(`Cancel ${event.name}? Customers with paid bookings will be able to request refunds.`)) return;
+    try {
+      await cancelevent(event.id);
+      setevents((old) => old.map((item) => item.id === event.id ? { ...item, is_cancelled: true } : item));
+      window.alert("Event cancelled. Customers can request refunds from My Bookings.");
+    } catch (error) {
+      window.alert(error.response?.data?.msg || "Could not cancel this event.");
+    }
+  }
 
   const availableSeats = events.reduce((total, event) => total + event.available_seats, 0);
   const featuredEvent = events[0];
@@ -62,7 +73,7 @@ function Organizer() {
                 <div className="organizer-event-image">
                   {event.image ? <img src={event.image.startsWith("http") ? event.image : `http://127.0.0.1:8000${event.image}`} alt={event.name} /> :
                     <div className="event-image-placeholder"><span aria-hidden="true">✳</span><small>YOUR NEXT EXPERIENCE</small></div>}
-                  <span className="event-image-label">{event.available_seats > 0 ? "ON SALE" : "SOLD OUT"}</span>
+                  <span className="event-image-label">{event.is_cancelled ? "CANCELLED" : event.available_seats > 0 ? "ON SALE" : "SOLD OUT"}</span>
                 </div>
                 <div className="event-content">
                   <div className="event-card-topline"><span>{event.date}</span><span className="event-availability">{event.available_seats} seats left</span></div>
@@ -72,7 +83,7 @@ function Organizer() {
                   <div className="event-actions">
                     <button className="view-btn" onClick={() => navigate(`/event/${event.id}`)}>View</button>
                     <button className="edit-btn" onClick={() => navigate(`/edit-event/${event.id}`)}>Edit</button>
-                    <button className="booking-btn" onClick={() => navigate(`/manage-bookings/${event.id}`)}>Manage bookings</button>
+                    <button className="booking-btn" onClick={() => navigate(`/manage-bookings/${event.id}`)}>Manage bookings</button>{!event.is_cancelled && <button className="cancel-booking-btn" onClick={() => handleCancelEvent(event)}>Cancel event</button>}
                   </div>
                 </div>
               </article>
@@ -87,3 +98,5 @@ function Organizer() {
 }
 
 export default Organizer;
+
+

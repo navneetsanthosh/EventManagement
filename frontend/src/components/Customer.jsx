@@ -7,12 +7,15 @@ function Customer() {
   const [user, setuser] = useState({});
   const [events, setevents] = useState([]);
   const [search, setsearch] = useState("");
+  const [eventsLoading, seteventsLoading] = useState(true);
+  const [eventsError, seteventsError] = useState(false);
 
   useEffect(() => {
-    Promise.all([getuserdetail(), getevents()]).then(([userres, eventres]) => {
-      setuser(userres.data);
-      setevents(eventres.data);
-    }).catch(() => {});
+    getuserdetail().then((res) => setuser(res.data)).catch(() => {});
+    getevents().then((res) => {
+      setevents(res.data);
+      seteventsError(false);
+    }).catch(() => seteventsError(true)).finally(() => seteventsLoading(false));
   }, []);
 
   const visibleEvents = events.filter((event) =>
@@ -41,7 +44,7 @@ function Customer() {
         </div>
         <div className="customer-hero-feature">
           {featuredEvent?.image ? (
-            <img src={featuredEvent.image.startsWith("http") ? featuredEvent.image : `http://127.0.0.1:8000${featuredEvent.image}`} alt={featuredEvent.name} />
+            <img src={featuredEvent.image.startsWith("http") ? featuredEvent.image : `http://127.0.0.1:8000${featuredEvent.image}`} alt={featuredEvent.name} fetchPriority="high" decoding="async" />
           ) : (
             <div className="hero-art" aria-hidden="true"><span>✳</span><span>EVENTS<br />WORTH<br />GOING TO</span></div>
           )}
@@ -66,17 +69,21 @@ function Customer() {
           </label>
         </div>
 
-        {visibleEvents.length > 0 ? (
+        {eventsLoading ? (
+          <div className="no-events" role="status">Loading events…</div>
+        ) : eventsError ? (
+          <div className="no-events" role="alert"><h3>Events could not be loaded</h3><p>Please check your connection and try again.</p></div>
+        ) : visibleEvents.length > 0 ? (
           <div className="events-grid">
             {visibleEvents.map((event) => (
               <article className="customer-event-card" key={event.id}>
                 <div className="customer-event-image">
                   {event.image ? (
-                    <img src={event.image.startsWith("http") ? event.image : `http://127.0.0.1:8000${event.image}`} alt={event.name} />
+                    <img src={event.image.startsWith("http") ? event.image : `http://127.0.0.1:8000${event.image}`} alt={event.name} loading="lazy" decoding="async" />
                   ) : (
                     <div className="event-image-placeholder"><span aria-hidden="true">✳</span><small>AN EXPERIENCE TO REMEMBER</small></div>
                   )}
-                  <span className="event-image-label">{event.available_seats > 0 ? "UPCOMING" : "SOLD OUT"}</span>
+                  <span className="event-image-label">{event.is_cancelled ? "CANCELLED" : event.available_seats > 0 ? "UPCOMING" : "SOLD OUT"}</span>
                 </div>
                 <div className="customer-event-content">
                   <div className="event-card-topline">
@@ -93,8 +100,8 @@ function Customer() {
                     <div><small>FROM</small><strong>₹{event.price}</strong></div>
                     <div className="customer-event-buttons">
                       <button className="view-details-btn" onClick={() => navigate(`/event/${event.id}`)}>Details</button>
-                      <button className="book-now-btn" onClick={() => navigate(`/booking/${event.id}`)} disabled={event.available_seats <= 0}>
-                        {event.available_seats <= 0 ? "Sold out" : "Book now"}
+                      <button className="book-now-btn" onClick={() => navigate(`/booking/${event.id}`)} disabled={event.is_cancelled || event.available_seats <= 0}>
+                        {event.is_cancelled ? "Event cancelled" : event.available_seats <= 0 ? "Sold out" : "Book now"}
                       </button>
                     </div>
                   </div>
@@ -111,3 +118,4 @@ function Customer() {
 }
 
 export default Customer;
+

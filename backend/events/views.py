@@ -1,6 +1,7 @@
 from rest_framework import generics
 from rest_framework.parsers import MultiPartParser,FormParser
 from django.conf import settings
+from django.db import transaction
 from django.utils import timezone
 from google import genai
 from rest_framework import status
@@ -12,6 +13,7 @@ from rest_framework.views import APIView
 from events.models import Event
 from events.serializers import EventSerializer
 from events.permissions import IsOrganizerOrReadOnly
+from bookings.models import Booking
 
 class EventView(generics.ListCreateAPIView):
     queryset = Event.objects.all()
@@ -34,6 +36,29 @@ class EventDetail(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsOrganizerOrReadOnly]
     parser_classes = [MultiPartParser,FormParser]
 
+
+class CancelEvent(APIView):
+    authentication_classes = [TokenAuthentication]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, pk):
+        if request.user.role != 'organizer':
+            return Response({'msg': 'Only organizers can cancel events'}, status=status.HTTP_403_FORBIDDEN)
+        with transaction.atomic():
+            event = Event.objects.select_for_update().filter(id=pk, organizer=request.user).first()
+            if not event:
+                return Response({'msg': 'Event not found'}, status=status.HTTP_404_NOT_FOUND)
+            if event.is_cancelled:
+                return Response({'msg': 'Event is already cancelled'}, status=status.HTTP_400_BAD_REQUEST)
+            event.is_cancelled = True
+            pending_bookings = list(Booking.objects.select_for_update().filter(event=event, status='pending'))
+            seats_to_release = sum(item.seats for item in pending_bookings)
+            for booking in pending_bookings:
+                booking.status = 'cancelled'
+                booking.save(update_fields=['status'])
+            event.available_seats += seats_to_release
+            event.save(update_fields=['is_cancelled', 'available_seats'])
+        return Response({'msg': 'Event cancelled. Customers with completed payments can request refunds from My Bookings.'})
 
 class AIChatBot(APIView):
     permission_classes = [IsAuthenticated]
@@ -60,13 +85,13 @@ class AIChatBot(APIView):
             )
 
         # Give Gemini a short list of real upcoming events from this project.
-        events = Event.objects.filter(date__gte=timezone.localdate()).order_by('date', 'time')[:20]
+        events = Event.objects.filter(date__gte=timezone.localdate(), is_cancelled=False).order_by('date', 'time')[:8]
         event_lines = []
         for event in events:
             event_lines.append(
                 f"- {event.name}: {event.date} at {event.time}, {event.venue}; "
                 f"price ₹{event.price}; {event.available_seats} seats currently available. "
-                f"Details: {event.description[:300]}"
+                f"Details: {event.description[:120]}"
             )
 
         if event_lines:
@@ -89,6 +114,7 @@ class AIChatBot(APIView):
             response = client.models.generate_content(
                 model=settings.GEMINI_MODEL,
                 contents=prompt,
+                config={'max_output_tokens': 250},
             )
             answer = (response.text or '').strip()
             return Response({'reply': answer or 'Sorry, I could not generate a response.'})
@@ -97,4 +123,7 @@ class AIChatBot(APIView):
                 {'reply': 'The chatbot is temporarily unavailable. Please try again.'},
                 status=status.HTTP_502_BAD_GATEWAY,
             )
+
+
+
 

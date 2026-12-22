@@ -12,6 +12,7 @@ class Event(models.Model):
     total_seats = models.IntegerField()
     available_seats = models.IntegerField()
     image = models.ImageField(upload_to='events/',null=True,blank=True)
+    is_cancelled = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):

@@ -39,7 +39,7 @@ function ViewDetails() {
         )}
 
         <div className="view-details-content">
-          <h2>{event.name}</h2>
+          <h2>{event.name}</h2>{event.is_cancelled && <p className="booking-status cancelled">This event has been cancelled. Paid bookings can request a refund from My Bookings.</p>}
 
           <p className="event-description">{event.description}</p>
 
@@ -105,10 +105,10 @@ function ViewDetails() {
                   className="book-event-btn"
                   onClick={() => navigate(`/booking/${event.id}`)}
                   disabled={
-                    !event.available_seats || event.available_seats <= 0
+                    event.is_cancelled || !event.available_seats || event.available_seats <= 0
                   }
                 >
-                  Book Tickets
+                  {event.is_cancelled ? "Event cancelled" : "Book Tickets"}
                 </button>
 
                 <button
@@ -127,3 +127,5 @@ function ViewDetails() {
 }
 
 export default ViewDetails;
+
+
