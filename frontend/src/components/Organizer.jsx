@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getuserdetail, getevents, cancelevent } from "../services/apicalls";
+import { getuserdetail, getevents } from "../services/apicalls";
 
 function Organizer() {
   const navigate = useNavigate();
@@ -13,17 +13,6 @@ function Organizer() {
       setevents(eventres.data);
     }).catch(() => {});
   }, []);
-
-  async function handleCancelEvent(event) {
-    if (!window.confirm(`Cancel ${event.name}? Customers with paid bookings will be able to request refunds.`)) return;
-    try {
-      await cancelevent(event.id);
-      setevents((old) => old.map((item) => item.id === event.id ? { ...item, is_cancelled: true } : item));
-      window.alert("Event cancelled. Customers can request refunds from My Bookings.");
-    } catch (error) {
-      window.alert(error.response?.data?.msg || "Could not cancel this event.");
-    }
-  }
 
   const availableSeats = events.reduce((total, event) => total + event.available_seats, 0);
   const featuredEvent = events[0];
@@ -83,7 +72,7 @@ function Organizer() {
                   <div className="event-actions">
                     <button className="view-btn" onClick={() => navigate(`/event/${event.id}`)}>View</button>
                     <button className="edit-btn" onClick={() => navigate(`/edit-event/${event.id}`)}>Edit</button>
-                    <button className="booking-btn" onClick={() => navigate(`/manage-bookings/${event.id}`)}>Manage bookings</button>{!event.is_cancelled && <button className="cancel-booking-btn" onClick={() => handleCancelEvent(event)}>Cancel event</button>}
+                    <button className="booking-btn" onClick={() => navigate(`/manage-bookings/${event.id}`)}>Manage bookings</button>
                   </div>
                 </div>
               </article>
