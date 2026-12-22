@@ -140,9 +140,9 @@ class DeleteClosedBooking(APIView):
 
     def delete(self, request, i):
         booking = get_object_or_404(Booking, id=i, user=request.user)
-        if booking.status not in ['cancelled', 'expired', 'refunded']:
+        if booking.status not in ['cancelled', 'expired', 'refund_initiated', 'refunded']:
             return Response(
-                {'msg': 'Only cancelled, expired, or refunded bookings can be deleted'},
+                {'msg': 'Only cancelled, expired, or refund-requested bookings can be deleted'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
         booking.delete()
@@ -189,43 +189,15 @@ class RequestRefund(APIView):
         client = get_razorpay_client()
         try:
             refund = client.payment.refund(booking.payment_id,{'amount':booking.amount})
+            booking.event.available_seats += booking.seats
+            booking.event.save(update_fields=['available_seats'])
             booking.refund_id = refund['id']
             booking.refund_status = 'initiated'
             booking.status = 'refund_initiated'
             booking.save()
-            return Response({'msg':'Refund request sent','refund_status':refund.get('status','pending')})
+            return Response({'msg':'Refund request sent','refund_status':'initiated'})
         except Exception as error:
             return Response({'msg':'Unable to request refund','error':str(error)},status=status.HTTP_400_BAD_REQUEST)
-
-
-class CheckRefundStatus(APIView):
-    authentication_classes = [TokenAuthentication]
-    permission_classes = [IsCustomerOnly]
-
-    def get(self,request):
-        bookings = Booking.objects.filter(user=request.user,refund_status='initiated')
-        client = get_razorpay_client()
-        for booking in bookings:
-            try:
-                refund = client.refund.fetch(booking.refund_id)
-                if refund.get('status') == 'processed':
-                    with transaction.atomic():
-                        current = Booking.objects.select_for_update().get(id=booking.id)
-                        if current.refund_status == 'initiated':
-                            event = Event.objects.select_for_update().get(id=current.event.id)
-                            event.available_seats += current.seats
-                            event.save()
-                            current.status = 'refunded'
-                            current.payment_status = 'refunded'
-                            current.refund_status = 'processed'
-                            current.save()
-                elif refund.get('status') == 'failed':
-                    booking.status = 'completed'
-                    booking.refund_status = 'failed'
-                    booking.save()
-            except Exception:
-                pass
-        return Response({'msg':'Refund status checked'})
 
 
 

@@ -192,14 +192,6 @@ export async function requestrefund(id) {
   return res;
 }
 
-// Check Refund Status
-export async function checkrefund() {
-  let t = localStorage.getItem("Token");
-  let h = { Authorization: "Token " + t };
-  let res = await axios.get("http://127.0.0.1:8000/checkrefund/", { headers: h });
-  return res;
-}
-
 // AI Event Assistant
 export async function askchatbot(message) {
   let t = localStorage.getItem("Token");

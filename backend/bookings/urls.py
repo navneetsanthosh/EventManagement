@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import BookingView, StartPayment, VerifyPayment, ReadBookings, CancelPendingBooking, DeleteClosedBooking, TicketView, RequestRefund, CheckRefundStatus
+from .views import BookingView, StartPayment, VerifyPayment, ReadBookings, CancelPendingBooking, DeleteClosedBooking, TicketView, RequestRefund
 
 urlpatterns = [
     path('booking/',BookingView.as_view()),
@@ -10,5 +10,4 @@ urlpatterns = [
     path('deletebooking/<int:i>/',DeleteClosedBooking.as_view()),
     path('ticket/<int:i>/',TicketView.as_view()),
     path('refund/<int:i>/',RequestRefund.as_view()),
-    path('checkrefund/',CheckRefundStatus.as_view()),
 ]

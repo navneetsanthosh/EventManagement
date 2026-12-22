@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getmybookings, cancelbooking, deletebooking, requestrefund, checkrefund } from "../services/apicalls";
+import { getmybookings, cancelbooking, deletebooking, requestrefund } from "../services/apicalls";
 
 function MyBookings() {
   const navigate = useNavigate();
@@ -13,13 +13,12 @@ function MyBookings() {
   ];
 
   async function fetchdata() {
-    await checkrefund();
     const res = await getmybookings();
     setbookings(res.data);
   }
 
   useEffect(() => {
-    checkrefund().then(() => getmybookings()).then((res) => setbookings(res.data)).catch(() => {});
+    getmybookings().then((res) => setbookings(res.data)).catch(() => {});
   }, []);
 
   async function handleCancel(id) {
@@ -53,13 +52,13 @@ function MyBookings() {
     if (item.status === "completed") return "✓ Payment completed. Your booking is confirmed!";
     if (item.status === "expired") return "This booking expired and its seat hold was released.";
     if (item.status === "cancelled") return "This booking has been cancelled.";
-    if (item.status === "refund_initiated") return "Refund initiated. Please wait for the refund process. Your ticket is unavailable.";
-    if (item.status === "refunded") return "Refund completed. Your booking is refunded and the ticket is cancelled.";
+    if (item.status === "refund_initiated" || item.status === "refunded") return "Refund initiated. Please wait for the refund process. Your ticket is unavailable.";
     return "";
   }
 
   function statusLabel(item) {
     if (item.status === "completed") return "Confirmed";
+    if (item.status === "refund_initiated" || item.status === "refunded") return "Refund initiated";
     return item.status.replaceAll("_", " ");
   }
 
@@ -114,7 +113,7 @@ function MyBookings() {
                 <button className="proceed-payment-btn view-ticket-btn" onClick={() => navigate(`/ticket/${item.id}`)}>View ticket</button>
                 <button className="cancel-booking-btn" onClick={() => handleRefund(item.id)}>Cancel &amp; initiate refund</button>
               </>}
-              {(item.status === "cancelled" || item.status === "expired" || item.status === "refunded") && <button className="delete-booking-btn" onClick={() => handleDelete(item.id)}>Delete booking</button>}
+              {(item.status === "cancelled" || item.status === "expired" || item.status === "refund_initiated" || item.status === "refunded") && <button className="delete-booking-btn" onClick={() => handleDelete(item.id)}>Delete booking</button>}
               {item.refund_status === "failed" && <small className="refund-note">Refund could not be completed.</small>}
             </div>
           </article>
